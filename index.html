@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRACE // Session Monitor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b12;color:#e8eef8;font:14px system-ui,Segoe UI,sans-serif}
+header{padding:22px 5vw;border-bottom:1px solid #202b3b;letter-spacing:.16em;font-weight:800}header span{color:#5b9cff}
+main{max-width:900px;margin:55px auto;padding:0 22px}.eyebrow{color:#5b9cff;letter-spacing:.2em;font-size:11px;font-weight:700}
+h1{font-size:clamp(30px,5vw,46px);margin:8px 0}.sub{color:#8492a6}
+.panel{margin-top:28px;background:linear-gradient(145deg,#121b29,#0e1420);border:1px solid #202b3b;border-radius:16px;padding:24px}
+.state{display:inline-block;padding:5px 10px;border-radius:99px;background:#123329;color:#42d6a4;font-size:11px}
+.id{font:22px ui-monospace,monospace;margin:18px 0;overflow-wrap:anywhere}.muted{color:#8492a6}
+.note{margin-top:22px;padding:14px;background:#101c2b;border:1px solid #34445a;border-radius:10px;color:#afc0d4;font-size:12px}
+</style></head><body>
+<header>TRACE<span>//</span>MONITOR</header><main>
+<div class="eyebrow">SESSION CONTROL / LIVE</div><h1>Session Monitor</h1>
+<p class="sub">A temporary session is created automatically when this page loads.</p>
+<section class="panel"><span class="state" id="status">CONNECTING</span>
+<div class="id" id="sid">Creating session…</div><div class="muted" id="detail">Connecting to the session service.</div>
+<div class="note">This demo sends only a random session ID and start/end status to your Discord channel. It does not collect visitor IP addresses, router details, device fingerprints, or location.</div>
+</section></main>
+<script>
+let sessionId = null;
+async function start() {
+  try {
+    const response = await fetch('/api/sessions', {method:'POST'});
+    if (!response.ok) throw new Error('Server returned an error');
+    const data = await response.json();
+    sessionId = data.session_id;
+    document.getElementById('sid').textContent = sessionId;
+    document.getElementById('status').textContent = 'ACTIVE';
+    document.getElementById('detail').textContent = 'Session opened. A notification was queued for Discord.';
+  } catch (err) {
+    document.getElementById('status').textContent = 'OFFLINE';
+    document.getElementById('sid').textContent = 'Unable to start session';
+    document.getElementById('detail').textContent = 'Check that the Python server is running.';
+  }
+}
+function endSession() {
+  if (!sessionId) return;
+  const url = '/api/sessions/' + encodeURIComponent(sessionId) + '/end';
+  const body = new Blob([], {type:'application/json'});
+  if (navigator.sendBeacon) navigator.sendBeacon(url, body);
+  sessionId = null;
+}
+window.addEventListener('pagehide', endSession);
+start();
+</script></body></html>

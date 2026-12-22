@@ -1,0 +1,1 @@
+Flask>=3.0,<4\ndiscord.py>=2.4,<3\npython-dotenv>=1.0,<2\n
